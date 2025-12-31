@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year My Love! ✨</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --electric-blue: #00d2ff; 
+  --royal-blue: #004e92;
+  --glow-blue: rgba(0, 210, 255, 0.6);
+  --bg-dark: #02050a; /* Deep Midnight Blue */
+  --text-silver: #e0e0e0;
+}
+
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  font-family: 'Poppins', sans-serif;
+  overflow: hidden;
+  background: var(--bg-dark);
+  color: var(--text-silver);
+}
+
+/* Star effect with blue tint */
+.star {
+  position: fixed; width: 2px; height: 2px;
+  background: white; border-radius: 50%;
+  opacity: 0.5; pointer-events: none;
+  box-shadow: 0 0 5px var(--electric-blue);
+}
+
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10; padding: 20px; text-align: center;
+}
+.hidden { opacity: 0; pointer-events: none; transform: scale(1.1); }
+
+h2.frame-heading {
+  font-family: 'Playfair Display', serif;
+  color: var(--electric-blue); margin-bottom: 30px; font-weight: 700;
+  text-shadow: 0 0 20px var(--glow-blue);
+}
+
+/* --- STAGE 1: TIMER --- */
+.timer-box {
+  width: 180px; height: 180px; background: rgba(0, 210, 255, 0.05);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; border: 1px solid var(--electric-blue);
+  box-shadow: 0 0 20px var(--glow-blue);
+}
+svg { transform: rotate(-90deg); }
+#progress-bar { 
+  stroke: var(--electric-blue); stroke-width: 6; 
+  stroke-dasharray: 502; 
+  stroke-dashoffset: 502; 
+  transition: 2.5s linear; 
+}
+.timer-box span { position: absolute; color: white; font-weight: 600; letter-spacing: 2px; }
+
+/* --- STAGE 2: WISH CARDS --- */
+.search-container { position: relative; width: 350px; height: 350px; display: flex; justify-content: center; align-items: center; }
+.gift-img { 
+    width: 170px; border-radius: 25px; 
+    box-shadow: 0 0 40px var(--glow-blue); 
+    cursor: pointer;
+    border: 2px solid var(--electric-blue);
+}
+
+.wish-card {
+  position: absolute; width: 280px; height: 120px;
+  background: rgba(10, 25, 47, 0.9); backdrop-filter: blur(10px);
+  border: 2px solid var(--electric-blue); border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; color: #fff; cursor: pointer; transition: 0.4s;
+  box-shadow: 0 0 15px var(--glow-blue);
+}
+.wish-card.exit { transform: translateY(-100px) rotate(10deg); opacity: 0; pointer-events: none; }
+
+/* --- STAGE 3: PHOTO STACK --- */
+.stack { position: relative; width: 300px; height: 420px; }
+.img-card {
+  position: absolute; inset: 0; background: #050a14;
+  border-radius: 15px; padding: 10px; border: 2px solid var(--electric-blue);
+  cursor: pointer; transition: 0.6s ease;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.img-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.img-card.swipe { transform: translate(150%, 10%) rotate(15deg); opacity: 0; pointer-events: none; }
+
+/* --- TRANSITION --- */
+#transition-line { display: none; z-index: 100; }
+#transition-line h2 { font-family: 'Playfair Display', serif; color: var(--electric-blue); font-style: italic; }
+
+/* --- STAGE 4: FINAL --- */
+#final { background: var(--bg-dark); display: none; overflow-y: auto; padding-top: 50px;}
+@keyframes finalGlow {
+  from { text-shadow: 0 0 10px var(--electric-blue); }
+  to { text-shadow: 0 0 25px var(--electric-blue), 0 0 40px #fff; }
+}
+.letter h1 { 
+  font-family: 'Playfair Display', serif; font-size: 2.2rem; 
+  color: var(--electric-blue); animation: finalGlow 1.5s infinite alternate;
+}
+.letter p { color: #d0ddec; font-size: 1.1rem; max-width: 550px; margin-top: 15px; line-height: 1.8; margin-left: auto; margin-right: auto; }
+.signature { font-weight: 700; font-size: 1.5rem; color: var(--electric-blue); margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<div id="stage1" class="screen">
+  <h2 class="frame-heading">My Love, ready for our <br>6th New Year together? 💙</h2>
+  <div class="timer-box" onclick="runTimer()">
+    <svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke="#112244" fill="none" stroke-width="6"/><circle id="progress-bar" cx="90" cy="90" r="80" fill="none"/></svg>
+    <span>UNLOCK LOVE</span>
+  </div>
+</div>
+
+<div id="stage2" class="screen hidden">
+  <h2 class="frame-heading">Clear the way to our future... ✨</h2>
+  <div class="search-container">
+    <img src="gift.webp" class="gift-img" id="mainGift" onclick="openGift()">
+    <div class="wish-card" style="top: -10%; z-index: 5;" onclick="removeWish(this)">🛡️ My Protector & Guide</div>
+    <div class="wish-card" style="top: 15%; z-index: 4;" onclick="removeWish(this)">⚓ 5 Years of Strength</div>
+    <div class="wish-card" style="top: 70%; z-index: 3;" onclick="removeWish(this)">🌊 Endless & Deep Love</div>
+    <div class="wish-card" style="top: 45%; z-index: 2;" onclick="removeWish(this)">🏠 My Safe Heaven</div>
+  </div>
+</div>
+
+<div id="stage3" class="screen hidden">
+  <h2 class="frame-heading">Half a Decade of Memories</h2>
+  <div class="stack">
+    <div id="pic3" class="img-card" style="transform: rotate(-8deg); z-index: 1; display: none;"><img src="pic3.jpeg" alt="Memory 3"></div>
+    <div id="pic2" class="img-card" style="transform: rotate(6deg); z-index: 2;"><img src="pic2.jpeg" alt="Memory 2"></div>
+    <div id="pic1" class="img-card" style="transform: rotate(-3deg); z-index: 3;"><img src="pic1.jpeg" alt="Memory 1"></div>
+  </div>
+</div>
+
+<div id="transition-line" class="screen">
+  <h2>"Every second with you feels like home."</h2>
+</div>
+
+<div id="final" class="screen">
+  <div class="letter">
+    <h1>HAPPY 2026, MY EVERYTHING! 🌌</h1>
+    <p>Five years ago, my life changed forever. Over these 1,825+ days, you haven't just been the man I love—you’ve been my rock, my safe harbor, and my greatest strength.</p>
+    <p>The way you care for me, protect me, and guide me... it's a love so deep it reminds me of a father's warmth and a soulmate's passion combined. You are my home, and in your arms is the only place I ever want to be.</p>
+    <p>As we step into 2026, I promise you a love that is <b>endless</b>. No matter where life takes us, it will always be you and me, forever.</p>
+    
+    <div class="signature">Forever Yours,<br>Sannihitha ❤️</div>
+  </div>
+</div>
+
+<script>
+// Create blueish background stars
+for (let i = 0; i < 80; i++) {
+  let star = document.createElement('div');
+  star.className = 'star';
+  star.style.top = Math.random() * 100 + 'vh';
+  star.style.left = Math.random() * 100 + 'vw';
+  star.style.animation = `glow ${Math.random() * 3 + 2}s infinite`;
+  document.body.appendChild(star);
+}
+
+function runTimer() {
+  document.getElementById('progress-bar').style.strokeDashoffset = 0;
+  setTimeout(() => {
+    document.getElementById('stage1').classList.add('hidden');
+    document.getElementById('stage2').classList.remove('hidden');
+  }, 2600);
+}
+
+let removedCount = 0;
+function removeWish(el) {
+  el.classList.add('exit');
+  removedCount++;
+}
+
+function openGift() {
+  if (removedCount < 4) return alert("Swipe all memories away first, my love! 💙");
+  
+  confetti({ particleCount: 200, spread: 100, colors: ['#00d2ff', '#ffffff', '#004e92'] });
+
+  setTimeout(() => {
+    document.getElementById('stage2').classList.add('hidden');
+    document.getElementById('stage3').classList.remove('hidden');
+  }, 600);
+}
+
+let photosSwiped = 0;
+const cards = [document.getElementById('pic1'), document.getElementById('pic2'), document.getElementById('pic3')];
+
+cards.forEach((card) => {
+  card.onclick = () => {
+    card.classList.add('swipe');
+    photosSwiped++;
+
+    if (photosSwiped === 2) {
+      setTimeout(() => {
+        document.getElementById('stage3').classList.add('hidden');
+        document.getElementById('transition-line').style.display = 'flex';
+        setTimeout(() => {
+          document.getElementById('transition-line').style.display = 'none';
+          document.getElementById('pic3').style.display = 'block';
+          document.getElementById('stage3').classList.remove('hidden');
+        }, 2500);
+      }, 600);
+    }
+
+    if (photosSwiped === 3) {
+      setTimeout(() => {
+        document.getElementById('stage3').classList.add('hidden');
+        confetti({ particleCount: 400, spread: 200, colors: ['#00d2ff', '#ffffff'] }); 
+        document.getElementById('final').style.display = 'flex';
+      }, 700);
+    }
+  };
+});
+</script>
+</body>
+</html>
